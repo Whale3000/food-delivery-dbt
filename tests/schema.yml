@@ -1,0 +1,16 @@
+
+version: 2
+
+data_tests:
+  - name: test_tip_allocation
+    description: >
+      Checks whether the total allocated tip for each
+      order matches the original order-level tip.
+      In my food delivery dataset, the same tip can
+      appear on multiple order lines. Adding these
+      original tip values directly could inflate total
+      tips and produce incorrect financial reports.
+      This test checks that the allocation process
+      preserves the original tip amount and prevents
+      double counting. It also checks that missing
+      tip values are handled correctly.
