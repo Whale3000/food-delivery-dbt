@@ -1,0 +1,24 @@
+
+version: 2
+
+sources:
+  - name: food_delivery_raw
+    database: aly6600-final-project
+    schema: Milestone1
+    description: Original food delivery data in BigQuery.
+
+    tables:
+      - name: customers
+        description: Customer information.
+
+      - name: restaurants
+        description: Restaurant information.
+
+      - name: menu_items
+        description: Menu items and standard prices.
+
+      - name: drivers
+        description: Delivery driver information.
+
+      - name: orders
+        description: Original order line transactions.
