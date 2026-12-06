@@ -1,0 +1,117 @@
+
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customer dimension with SCD Type 2 history.
+
+    columns:
+      - name: customer_key
+        description: >
+          Surrogate key for each customer version.
+          It must be unique because duplicate keys could
+          cause order lines to match multiple customer
+          records and inflate sales totals.
+          It cannot be NULL because every customer version
+          needs a valid key.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: >
+          Original customer ID. It cannot be NULL because
+          different historical versions must be linked
+          to the same customer for customer spending analysis.
+        data_tests:
+          - not_null
+
+      - name: effective_date
+        description: >
+          Start date of a customer version. It cannot be
+          NULL because the fact table needs this date to
+          match orders with the correct customer version.
+        data_tests:
+          - not_null
+
+      - name: expiration_date
+        description: >
+          End date of a customer version. It cannot be
+          NULL because a missing date could prevent orders
+          from matching the correct historical record.
+        data_tests:
+          - not_null
+
+      - name: is_current
+        description: >
+          Identifies the current customer version.
+          It cannot be NULL because business users need
+          to distinguish current customer information
+          from historical information.
+        data_tests:
+          - not_null
+
+  - name: fct_order_sales
+    description: Fact table at the order line grain.
+
+    columns:
+      - name: order_line_key
+        description: >
+          Surrogate key for each order line.
+          It must be unique to prevent duplicate identifiers
+          when analyzing individual food delivery order lines.
+          It cannot be NULL because every order line
+          needs a valid identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        description: >
+          Original order ID. It cannot be NULL because
+          it is used to group order lines and calculate
+          total orders and average order value.
+        data_tests:
+          - not_null
+
+      - name: customer_key
+        description: >
+          Foreign key connecting order lines to the
+          customer dimension. It cannot be NULL because
+          every order should be linked to a customer version.
+          It must exist in dim_customer to prevent missing
+          customer information when analyzing sales by
+          city or loyalty tier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: order_status
+        description: >
+          Status of the food delivery order.
+          It cannot be NULL because order status is needed
+          to calculate cancellation rates and delivered sales.
+          Only accepted values are allowed to prevent
+          inconsistent status labels from affecting results.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'cancelled', 'unknown']
+
+      - name: payment_method
+        description: >
+          Payment method used by the customer.
+          It cannot be NULL because each order line needs
+          a payment classification for reporting.
+          Accepted values prevent inconsistent labels
+          such as PayPal and paypal from being counted
+          as separate payment methods.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['card', 'paypal', 'apple_pay', 'unknown']
