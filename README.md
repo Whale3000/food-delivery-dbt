@@ -545,7 +545,7 @@ The separate Milestone3 dataset used for the original dimensional design is not 
 
 ### 9.5 Load the Raw Data
 
-Obtain the original five CSV files before running the pipeline.
+The five original CSV files are available in the `data/` folder of this repository. After cloning the repository, locate these files and upload them to the Milestone1 dataset in BigQuery.
 
 Upload each CSV file to the Milestone1 dataset in BigQuery.
 
@@ -580,8 +580,6 @@ Verify the expected row counts:
 | menu_items | 150 |
 | drivers | 30 |
 | orders | 5011 |
-
-The original CSV files are required external inputs unless they are included in the repository. The pipeline cannot be reproduced without access to these files or equivalent source tables.
 
 ### 9.6 Configure BigQuery Authentication
 
